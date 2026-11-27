@@ -489,3 +489,15 @@ e não altera o envio agendado. Aceita qualquer endereço de destinatário váli
 `emailTest.domain` restringe somente as contas de envio da ferramenta de teste.
 O domínio da organização continua exclusivamente no ambiente da instância;
 o `.env.example` deixa o parâmetro vazio e os exemplos usam domínios fictícios.
+
+Na versão **1.6.3**, falhas no relatório de teste identificam a etapa (consulta,
+montagem ou SMTP). O erro SMTP apresenta o diagnóstico seguro disponível,
+sem expor credenciais. Consulte a documentação funcional para a operação.
+
+### Atribuição de responsável técnico em lote — versão 1.7.0
+
+Na administração, **Atribuir responsável técnico** permite preencher vínculos
+ausentes ou transferir hosts de um responsável para outro, dentro da mesma
+gerência. Usa responsáveis de destino ativos e vinculados à gerência, permite
+selecionar hosts em lote e respeita os filtros de VMs dos relatórios. Acesso
+exclusivo de Administradores. Consulte [o fluxo e as validações](docs/funcionalidades.md#atribuir-responsável-técnico-em-lote--versão-170).

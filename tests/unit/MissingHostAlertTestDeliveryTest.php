@@ -76,4 +76,32 @@ final class MissingHostAlertTestDeliveryTest extends TestCase
         $this->expectException(RuntimeException::class);
         (new DailyMissingHostAlert($this->database('2026-11-27'), $this->settings(), $mailer))->sendTest('https://rvscope.example.org/reports/buscar');
     }
+    public function testDatabaseFailureIsIdentifiedBeforeAttemptingSmtp(): void
+    {
+        $db = $this->createMock(BaseConnection::class);
+        $db->method('query')->willThrowException(new RuntimeException('raw SQL failure'));
+        $mailer = $this->createMock(SmtpMailer::class);
+        $mailer->expects(self::never())->method('send');
+        try {
+            (new DailyMissingHostAlert($db, $this->settings(), $mailer))->sendTest('https://rvscope.example.org/reports/buscar');
+            self::fail('A consulta deveria ter falhado.');
+        } catch (\App\Libraries\ReportTestException $exception) {
+            self::assertSame('database', $exception->stage);
+            self::assertStringNotContainsString('raw SQL failure', $exception->getMessage());
+        }
+    }
+
+    public function testSafeSmtpFailureReachesTheDiagnostic(): void
+    {
+        $mailer = $this->createMock(SmtpMailer::class);
+        $mailer->method('send')->willThrowException(new \App\Libraries\SmtpDeliveryException('SMTP está desabilitado.'));
+        try {
+            (new DailyMissingHostAlert($this->database(null), $this->settings(), $mailer))->sendTest('https://rvscope.example.org/reports/buscar');
+            self::fail('O envio deveria ter falhado.');
+        } catch (\App\Libraries\ReportTestException $exception) {
+            self::assertSame('smtp', $exception->stage);
+            self::assertStringContainsString('SMTP está desabilitado.', $exception->getMessage());
+        }
+    }
+
 }

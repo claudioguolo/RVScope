@@ -463,3 +463,55 @@ ou falha, sem expor credenciais ou erros internos brutos.
 O envio manual não consulta nem altera o controle `daily_host_alert_runs`,
 não consome a cota do dia, não modifica o agendamento e não substitui o envio
 diário. Um teste e o relatório diário podem ser recebidos no mesmo dia.
+
+### Diagnóstico do relatório de teste — versão 1.6.3
+
+O teste diferencia falhas na consulta do inventário/cadastros, montagem do
+relatório e envio SMTP. Na etapa SMTP, apresenta o diagnóstico seguro já
+produzido pelo envio de e-mails: configuração desabilitada, credencial não
+recuperável, conexão, TLS, autenticação, remetente ou destinatário recusado,
+conforme o erro identificado. Isso substitui a mensagem genérica que antes
+ocultava a causa disponível. Não há mudança de conta, porta ou segurança no teste.
+
+Os logs registram somente a etapa e a classe da falha, sem a exceção bruta,
+consulta SQL, corpo do relatório, endereços ou credenciais. Falhas de consulta
+não tentam enviar o e-mail; falhas de teste continuam sem alterar o controle
+do envio diário. A tela exibe a mensagem no mesmo local, preservando o layout.
+
+## Atribuir responsável técnico em lote — versão 1.7.0
+
+Disponível em **Administração → Atribuir responsável técnico**, ao lado de
+**Migrar hosts**, somente para Administradores. Permite atribuir um responsável
+a hosts sem esse vínculo ou trocar o responsável técnico de vários hosts de
+uma mesma gerência, sem alterar a gerência e os demais campos do cadastro.
+
+1. Selecione uma **gerência ativa**. Ao trocar a gerência, a lista de responsáveis
+   é atualizada e a origem volta para **Sem responsável técnico**.
+2. Para preencher vínculos ausentes, mantenha **Sem responsável técnico**.
+   Para migrar vínculos existentes, selecione o **Responsável técnico atual**
+   e clique em **Carregar hosts**. Responsáveis inativos podem ser usados como
+   origem para transferir seus hosts.
+3. Selecione um **Responsável técnico de destino**, ativo e já vinculado à
+   gerência selecionada. Cadastre o vínculo em **Gerências e responsáveis**
+   caso ele ainda não exista.
+4. Marque os hosts desejados, individualmente ou usando **Selecionar todos os
+   hosts**, e confirme **Atribuir responsável técnico**. O limite por operação
+   é de 500 hosts; seleções maiores são recusadas.
+
+A listagem usa somente a coleta mais recente do inventário, VMs ligadas
+(`poweredOn`) e incluídas nos relatórios pelos critérios de SO. Cada linha
+oferece **Detalhes**, que abre a busca da VM naquela data em outra aba e permite
+acessar seu cadastro. Hosts sem gerência precisam receber uma gerência antes
+de utilizar esta função, mantendo a regra de vínculo do responsável à gerência.
+
+O servidor revalida destino, gerência, responsável de origem e elegibilidade
+dos hosts no momento da gravação. Toda seleção é atualizada em uma transação;
+se um dos hosts deixou de corresponder aos filtros, a operação inteira é
+desfeita e a tela solicita recarregar a listagem. O destino e seu vínculo à
+gerência são protegidos durante a operação. A atualização modifica apenas
+`technical_responsible_id` e `updated_at`. Não altera snapshots históricos do
+inventário e não exige migration nova. A atribuição passa a ser considerada
+pelos relatórios e pela próxima execução do alerta de cadastro incompleto.
+
+As rotas GET e POST são exclusivas do papel Administrador; o POST também
+exige CSRF. A função não concede permissão de alteração a Usuários ou Editores.

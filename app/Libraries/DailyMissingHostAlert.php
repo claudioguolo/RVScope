@@ -54,11 +54,23 @@ final class DailyMissingHostAlert
         if (strlen($recipient) > 254 || filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
             throw new \InvalidArgumentException('Salve um e-mail de administrador válido antes de enviar o relatório de teste.');
         }
-        $pending = $this->pending();
-        $message = (new MissingHostAlertMessage())->render(
-            $pending['date'] ?? 'Nenhuma coleta importada', $pending['rows'], $searchUrl, true,
-        );
-        $this->mailer->send($recipient, '[TESTE] [RVScope] Relatório de VMs sem gerência ou responsável técnico', $message);
+        try {
+            $pending = $this->pending();
+        } catch (\Throwable $exception) {
+            throw new ReportTestException('database', $exception);
+        }
+        try {
+            $message = (new MissingHostAlertMessage())->render(
+                $pending['date'] ?? 'Nenhuma coleta importada', $pending['rows'], $searchUrl, true,
+            );
+        } catch (\Throwable $exception) {
+            throw new ReportTestException('message', $exception);
+        }
+        try {
+            $this->mailer->send($recipient, '[TESTE] [RVScope] Relatório de VMs sem gerência ou responsável técnico', $message);
+        } catch (\Throwable $exception) {
+            throw new ReportTestException('smtp', $exception);
+        }
     }
 
     public function run(?DateTimeImmutable $now = null): string

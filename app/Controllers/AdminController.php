@@ -289,8 +289,17 @@ class AdminController extends Controller
             session()->setFlashdata('missing_host_alert_message', 'Relatório de teste enviado ao e-mail do administrador salvo na configuração. O envio diário permanece agendado.');
         } catch (\InvalidArgumentException $exception) {
             session()->setFlashdata('missing_host_alert_error', $exception->getMessage());
+        } catch (\App\Libraries\ReportTestException $exception) {
+            log_message('error', 'Teste de relatório falhou na etapa {stage}; tipo de erro: {type}.', [
+                'stage' => $exception->stage,
+                'type' => get_class($exception->getPrevious() ?? $exception),
+            ]);
+            session()->setFlashdata('missing_host_alert_error', $exception->getMessage());
         } catch (\Throwable $exception) {
-            session()->setFlashdata('missing_host_alert_error', 'Não foi possível enviar o relatório de teste. Verifique o SMTP e a disponibilidade do banco.');
+            log_message('error', 'Teste de relatório falhou na inicialização; tipo de erro: {type}.', [
+                'type' => get_class($exception),
+            ]);
+            session()->setFlashdata('missing_host_alert_error', 'Não foi possível iniciar o teste do relatório. Verifique a versão da imagem e a configuração da aplicação.');
         }
         return redirect()->to(site_url('admin/users#missing-host-alert'));
     }

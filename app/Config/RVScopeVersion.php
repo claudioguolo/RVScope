@@ -4,5 +4,5 @@ namespace Config;
 
 final class RVScopeVersion
 {
-    public const VERSION = '1.6.2';
+    public const VERSION = '1.7.0';
 }
