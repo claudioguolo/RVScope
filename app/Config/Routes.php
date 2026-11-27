@@ -47,8 +47,8 @@ $routes->group('admin/catalogs', ['filter' => 'role:admin'], static function ($r
     $routes->post('technical-responsibles/(:num)', 'CatalogController::saveTechnicalResponsible/$1', ['filter' => 'csrf']);
 });
 $routes->group('admin/host-responsible-assignment', ['filter' => 'role:admin'], static function ($routes) {
-    $routes->get('', 'BatchTechnicalResponsibleController::index');
-    $routes->post('', 'BatchTechnicalResponsibleController::assign', ['filter' => 'csrf']);
+    $routes->get('', 'BatchHostManagementController::legacyResponsible');
+    $routes->post('', 'BatchHostManagementController::legacyResponsible', ['filter' => 'csrf']);
 });
 $routes->group('admin/host-management-migration', ['filter' => 'role:admin'], static function ($routes) {
     $routes->get('', 'BatchHostManagementController::index');

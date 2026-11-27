@@ -27,7 +27,6 @@
         <a class="btn btn-brand" href="<?= site_url('admin/users') ?>">Usuários e configurações</a>
         <a class="btn btn-outline-secondary" href="<?= site_url('admin/catalogs') ?>">Gerências e responsáveis</a>
         <a class="btn btn-outline-secondary" href="<?= site_url('admin/host-management-migration') ?>">Migrar hosts</a>
-        <a class="btn btn-outline-secondary" href="<?= site_url('admin/host-responsible-assignment') ?>">Atribuir responsável técnico</a>
         <a class="btn btn-outline-secondary" href="<?= site_url('admin/operating-systems') ?>">Sistemas operacionais</a>
         <a class="btn btn-outline-secondary" href="<?= site_url('admin/erratas') ?>">Dados de erratas</a>
         <a class="btn btn-outline-secondary" href="<?= site_url('admin/coletas/seguranca') ?>">Coleta de segurança dos hosts</a>

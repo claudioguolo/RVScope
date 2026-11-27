@@ -478,40 +478,42 @@ consulta SQL, corpo do relatório, endereços ou credenciais. Falhas de consulta
 não tentam enviar o e-mail; falhas de teste continuam sem alterar o controle
 do envio diário. A tela exibe a mensagem no mesmo local, preservando o layout.
 
-## Atribuir responsável técnico em lote — versão 1.7.0
+## Migração unificada de hosts — versão 1.8.0
 
-Disponível em **Administração → Atribuir responsável técnico**, ao lado de
-**Migrar hosts**, somente para Administradores. Permite atribuir um responsável
-a hosts sem esse vínculo ou trocar o responsável técnico de vários hosts de
-uma mesma gerência, sem alterar a gerência e os demais campos do cadastro.
+Em **Administração → Migrar hosts**, uma única função permite alterar a gerência,
+o responsável técnico ou ambos. A antiga tela **Atribuir responsável técnico**,
+introduzida em 1.7.0, foi incorporada a essa função. O acesso continua exclusivo
+de Administradores, com CSRF na gravação.
 
-1. Selecione uma **gerência ativa**. Ao trocar a gerência, a lista de responsáveis
-   é atualizada e a origem volta para **Sem responsável técnico**.
-2. Para preencher vínculos ausentes, mantenha **Sem responsável técnico**.
-   Para migrar vínculos existentes, selecione o **Responsável técnico atual**
-   e clique em **Carregar hosts**. Responsáveis inativos podem ser usados como
-   origem para transferir seus hosts.
-3. Selecione um **Responsável técnico de destino**, ativo e já vinculado à
-   gerência selecionada. Cadastre o vínculo em **Gerências e responsáveis**
-   caso ele ainda não exista.
-4. Marque os hosts desejados, individualmente ou usando **Selecionar todos os
-   hosts**, e confirme **Atribuir responsável técnico**. O limite por operação
-   é de 500 hosts; seleções maiores são recusadas.
+1. Escolha a **Gerência de origem**, inclusive **Sem gerência**. Gerências
+   inativas podem ser usadas como origem, para transferir seus hosts.
+2. Filtre o **Responsável técnico atual** por **Todos**, **Sem responsável técnico**
+   ou um responsável vinculado à gerência de origem, inclusive inativo.
+3. Clique em **Carregar hosts** e selecione os hosts desejados. A listagem usa
+   somente a coleta mais recente, VMs ligadas e SOs incluídos nos relatórios.
+   Cada linha mantém o botão **Detalhes**. O limite é de 500 hosts por operação.
+4. Escolha uma **Gerência de destino ativa**. Para alterar somente o responsável,
+   mantenha a gerência atual, indicada na lista de destino.
+5. Escolha a ação de responsável técnico:
+   - **Manter quando compatível com o destino**: preserva o responsável se estiver
+     ativo e vinculado à gerência de destino; caso contrário, remove o vínculo,
+     mantendo o comportamento da antiga migração de gerências.
+   - **Atribuir / substituir responsável**: define um responsável ativo vinculado
+     à gerência de destino para todos os hosts selecionados. A lista se atualiza
+     conforme a gerência escolhida.
+   - **Remover responsável técnico**: limpa explicitamente o vínculo técnico.
+6. Confirme **Migrar hosts**. Manter a mesma gerência com a ação de preservar é
+   recusado, pois não representa uma alteração solicitada.
 
-A listagem usa somente a coleta mais recente do inventário, VMs ligadas
-(`poweredOn`) e incluídas nos relatórios pelos critérios de SO. Cada linha
-oferece **Detalhes**, que abre a busca da VM naquela data em outra aba e permite
-acessar seu cadastro. Hosts sem gerência precisam receber uma gerência antes
-de utilizar esta função, mantendo a regra de vínculo do responsável à gerência.
+A operação usa uma transação e revalida origem, filtros, seleção e vínculos no
+momento da gravação. Qualquer incompatibilidade desfaz o lote inteiro. As linhas
+dos cadastros existentes e os vínculos de destino são protegidos durante a
+operação; mudanças concorrentes em cadastros ausentes também são verificadas.
+Hosts sem cadastro complementar recebem um cadastro com os valores padrão dos
+demais campos. Nos existentes, somente gerência, responsável técnico e data de
+atualização são alterados. Não muda o histórico do inventário nem exige migration.
+Os relatórios e os próximos alertas de cadastro incompleto refletem os novos vínculos.
 
-O servidor revalida destino, gerência, responsável de origem e elegibilidade
-dos hosts no momento da gravação. Toda seleção é atualizada em uma transação;
-se um dos hosts deixou de corresponder aos filtros, a operação inteira é
-desfeita e a tela solicita recarregar a listagem. O destino e seu vínculo à
-gerência são protegidos durante a operação. A atualização modifica apenas
-`technical_responsible_id` e `updated_at`. Não altera snapshots históricos do
-inventário e não exige migration nova. A atribuição passa a ser considerada
-pelos relatórios e pela próxima execução do alerta de cadastro incompleto.
-
-As rotas GET e POST são exclusivas do papel Administrador; o POST também
-exige CSRF. A função não concede permissão de alteração a Usuários ou Editores.
+Links da antiga rota `admin/host-responsible-assignment` redirecionam para a tela
+unificada. Submissões de formulários antigos são recusadas sem alterar dados,
+com orientação para recarregar e confirmar a seleção na nova tela.
