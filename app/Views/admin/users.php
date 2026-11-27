@@ -337,8 +337,8 @@
                 <label class="form-check-label" for="missing_host_alert_enabled">Habilitar alerta diário</label>
             </div></div>
             <div class="col-12 col-lg-7">
-                <label class="form-label" for="administrator_email">E-mail do administrador (domínio padrão da instância)</label>
-                <input type="email" class="form-control" id="administrator_email" name="administrator_email" maxlength="254" value="<?= esc($missingHostAlert['recipient'], 'attr') ?>" placeholder="conta@dominio-da-instancia">
+                <label class="form-label" for="administrator_email">E-mail do administrador</label>
+                <input type="email" class="form-control" id="administrator_email" name="administrator_email" maxlength="254" value="<?= esc($missingHostAlert['recipient'], 'attr') ?>" placeholder="administrador@example.org">
             </div>
             <div class="col-12 col-lg-5">
                 <label class="form-label" for="missing_host_alert_time">Horário diário (America/Cuiaba)</label>
@@ -346,6 +346,11 @@
             </div>
             <div class="col-12 small text-secondary">Sem pendências, nenhum e-mail é enviado. Após um envio, as pendências restantes voltam a ser avisadas no dia seguinte. O serviço verifica o horário a cada minuto; falhas permitem nova tentativa após 15 minutos.</div>
             <div class="col-12"><button type="submit" class="btn btn-brand">Salvar alerta diário</button></div>
+        </form>
+        <form method="post" action="<?= site_url('admin/settings/missing-host-alert/test') ?>" class="mt-3">
+            <?= csrf_field() ?>
+            <button type="submit" class="btn btn-outline-secondary" <?= $missingHostAlert['recipient'] === '' ? 'disabled' : '' ?>>Enviar relatório de teste</button>
+            <p class="small text-secondary mt-2 mb-0">Salve o destinatário antes de testar. O teste usa o e-mail salvo, pode ser enviado com o alerta diário desabilitado e não altera o agendamento. Aceita qualquer domínio de destinatário; utiliza o SMTP configurado acima.</p>
         </form>
     </div>
 

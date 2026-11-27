@@ -437,22 +437,29 @@ php spark rvscope:alert-missing-host-data --preview
 migrations antes do uso. Instalações fora dessa imagem podem agendar o comando
 sem `--preview` a cada minuto em seu próprio agendador, usando o usuário da aplicação.
 
-### Domínio obrigatório do e-mail administrativo — versão 1.6.1
+### Destinatário e relatório de teste — versão 1.6.2
 
-O **E-mail do administrador** deve pertencer exatamente ao domínio padrão da
-instância, definido por `emailTest.domain` no `.env` local ignorado pelo Git ou
-por variável de ambiente. O mesmo parâmetro é compartilhado com as contas do
-teste de e-mail; ele não depende do domínio do servidor SMTP, do remetente
-configurado ou do Active Directory. A administração não pode escolher outro
-domínio por meio do formulário. Subdomínios, domínios semelhantes e múltiplos
-endereços não são aceitos. A comparação de domínio ignora maiúsculas/minúsculas.
+O **E-mail do administrador** aceita qualquer endereço válido, de qualquer
+domínio. O parâmetro `emailTest.domain` é exclusivo das contas de envio da
+ferramenta de teste de e-mail e não restringe o destinatário dos relatórios,
+nem o envio diário. A restrição de destinatário introduzida em 1.6.1 foi removida.
+O domínio real da organização permanece somente no ambiente da instância,
+fora do Git; não existe domínio organizacional embutido no código.
 
-Essa validação ocorre antes de gravar a configuração e novamente antes de
-consultar/gravar a execução do alerta ou enviar o e-mail. Se o domínio do
-ambiente mudar, um destinatário salvo no domínio anterior fica bloqueado até
-ser corrigido. Sem domínio válido, nenhum envio ocorre. É possível desabilitar
-o alerta e limpar o destinatário mesmo sem domínio configurado.
+Na mesma seção administrativa, o botão **Enviar relatório de teste** envia
+imediatamente ao e-mail **já salvo** na configuração, reutilizando o SMTP
+cadastrado. Salve alterações no destinatário antes de testar. O botão fica
+desabilitado enquanto não houver destinatário cadastrado; o servidor também
+rejeita endereços ausentes ou inválidos. Somente Administradores podem enviar
+esse relatório de teste, por POST com CSRF.
 
-Não existe domínio padrão embutido no código. O `.env.example` mantém a chave
-vazia; valores reais devem permanecer exclusivamente no ambiente da instância.
-Exemplos e testes versionados usam domínios fictícios.
+O teste funciona com o alerta diário desabilitado e fora do horário programado,
+mas exige o SMTP habilitado e funcional. Usa os mesmos dados reais e filtros
+do relatório diário e identifica o envio com **[TESTE]** no assunto e um aviso
+no corpo. Sem pendências ou sem inventário, ainda envia uma mensagem informativa
+para permitir validar a entrega. O formulário apresenta mensagem de sucesso
+ou falha, sem expor credenciais ou erros internos brutos.
+
+O envio manual não consulta nem altera o controle `daily_host_alert_runs`,
+não consome a cota do dia, não modifica o agendamento e não substitui o envio
+diário. Um teste e o relatório diário podem ser recebidos no mesmo dia.

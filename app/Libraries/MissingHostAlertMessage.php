@@ -4,13 +4,15 @@ namespace App\Libraries;
 
 final class MissingHostAlertMessage
 {
-    public function render(string $referenceDate, array $rows, string $searchUrl): string
+    public function render(string $referenceDate, array $rows, string $searchUrl, bool $test = false): string
     {
         $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;color:#243247">'
+            . ($test ? '<p><strong>RELATÓRIO DE TESTE — envio manual. Não altera o agendamento diário.</strong></p>' : '')
             . '<h1>RVScope — Cadastro incompleto de VMs</h1><p>Coleta de referência: ' . $escape($referenceDate)
             . '. VMs com pendências: ' . count($rows) . '.</p>'
             . '<p>Complete a gerência e o responsável técnico no cadastro dos hosts. Este aviso será repetido diariamente enquanto houver pendências.</p>'
+            . ($rows === [] ? '<p>Nenhuma VM com pendências na coleta consultada.</p>' : '')
             . '<table cellpadding="8" cellspacing="0" border="1"><thead><tr><th>VM</th><th>Sistema operacional</th><th>Gerência</th><th>Responsável técnico</th><th>Ação</th></tr></thead><tbody>';
         foreach ($rows as $row) {
             $link = $searchUrl . '?' . http_build_query(['date' => $referenceDate, 'q' => $row['vm']]);

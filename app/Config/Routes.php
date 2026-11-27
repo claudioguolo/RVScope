@@ -30,6 +30,7 @@ $routes->post('admin/users', 'AdminController::createUser', ['filter' => 'csrf']
 $routes->post('admin/users/(:num)', 'AdminController::updateUser/$1', ['filter' => 'csrf']);
 $routes->post('admin/settings/authenticated-reports', 'AdminController::updateAuthenticatedReports', ['filter' => 'csrf']);
 $routes->post('admin/settings/active-directory', 'AdminController::updateActiveDirectory', ['filter' => 'csrf']);
+$routes->post('admin/settings/missing-host-alert/test', 'AdminController::testMissingHostAlert', ['filter' => ['role:admin', 'csrf']]);
 $routes->post('admin/settings/missing-host-alert', 'AdminController::updateMissingHostAlert', ['filter' => ['role:admin', 'csrf']]);
 $routes->post('admin/settings/smtp', 'AdminController::updateSmtp', ['filter' => 'csrf']);
 $routes->post('admin/settings/smtp/test', 'AdminController::testSmtp', ['filter' => 'csrf']);

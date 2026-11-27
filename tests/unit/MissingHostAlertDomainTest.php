@@ -4,41 +4,30 @@ use App\Libraries\DailyMissingHostAlert;
 use App\Libraries\SmtpMailer;
 use App\Models\AppSettingModel;
 use CodeIgniter\Database\BaseConnection;
+use CodeIgniter\Database\BaseResult;
 use PHPUnit\Framework\TestCase;
 
 final class MissingHostAlertDomainTest extends TestCase
 {
-    private string|false $previousDomain;
-
-    protected function setUp(): void
+    public function testSendingDomainDoesNotRestrictDailyRecipient(): void
     {
-        $this->previousDomain = getenv('emailTest.domain');
-        putenv('emailTest.domain=new.example.org');
-    }
-
-    protected function tearDown(): void
-    {
-        putenv($this->previousDomain === false ? 'emailTest.domain' : 'emailTest.domain=' . $this->previousDomain);
-    }
-
-    public function testSavingAnotherDomainIsRejectedBeforeWriting(): void
-    {
-        $settings = $this->getMockBuilder(AppSettingModel::class)->disableOriginalConstructor()->onlyMethods(['value'])->getMock();
-        $this->expectException(InvalidArgumentException::class);
-        $settings->setMissingHostAlertConfiguration(true, 'admin@old.example.org', '08:00');
-    }
-
-    public function testDomainChangeBlocksSavedRecipientBeforeDatabaseOrSmtpWork(): void
-    {
-        $settings = $this->getMockBuilder(AppSettingModel::class)->disableOriginalConstructor()->onlyMethods(['missingHostAlertConfiguration'])->getMock();
-        $settings->method('missingHostAlertConfiguration')->willReturn([
-            'enabled' => true, 'recipient' => 'admin@old.example.org', 'time' => '08:00',
-        ]);
-        $db = $this->createMock(BaseConnection::class);
-        $db->expects(self::never())->method('query');
-        $mailer = $this->createMock(SmtpMailer::class);
-        $mailer->expects(self::never())->method('send');
-        $this->expectException(RuntimeException::class);
-        (new DailyMissingHostAlert($db, $settings, $mailer))->run(new DateTimeImmutable('2026-11-27T13:00:00Z'));
+        $previousDomain = getenv('emailTest.domain');
+        putenv('emailTest.domain');
+        try {
+            $settings = $this->getMockBuilder(AppSettingModel::class)->disableOriginalConstructor()->onlyMethods(['missingHostAlertConfiguration'])->getMock();
+            $settings->method('missingHostAlertConfiguration')->willReturn([
+                'enabled' => true, 'recipient' => 'admin@recipient.example.org', 'time' => '08:00',
+            ]);
+            $result = $this->createMock(BaseResult::class);
+            $result->method('getRowArray')->willReturn(['acquired' => false]);
+            $db = $this->createMock(BaseConnection::class);
+            // Reaching the lock proves that the recipient passed validation without a sending domain.
+            $db->expects(self::once())->method('query')->with('SELECT pg_try_advisory_lock(762819403) AS acquired')->willReturn($result);
+            $mailer = $this->createMock(SmtpMailer::class);
+            $mailer->expects(self::never())->method('send');
+            self::assertSame('skipped', (new DailyMissingHostAlert($db, $settings, $mailer))->run(new DateTimeImmutable('2026-11-27T13:00:00Z')));
+        } finally {
+            putenv($previousDomain === false ? 'emailTest.domain' : 'emailTest.domain=' . $previousDomain);
+        }
     }
 }

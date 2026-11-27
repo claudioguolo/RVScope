@@ -145,9 +145,6 @@ class AppSettingModel extends Model
             || ! preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $time)) {
             throw new \InvalidArgumentException('Informe um e-mail de administrador válido e um horário entre 00:00 e 23:59.');
         }
-        if ($recipient !== '' && ! \App\Libraries\InstanceEmailDomain::matches($recipient)) {
-            throw new \InvalidArgumentException('O e-mail do administrador deve pertencer ao domínio padrão configurado para esta instância.');
-        }
         $this->db->transStart();
         $this->setValue('missing_host_alert_enabled', $enabled ? '1' : '0');
         $this->setValue('administrator_email', $recipient);

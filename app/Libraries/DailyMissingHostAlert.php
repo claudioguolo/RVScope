@@ -46,6 +46,21 @@ final class DailyMissingHostAlert
         return ['date' => $date, 'rows' => $rows];
     }
 
+    /** Explicit administrative test: reads inventory, never consumes the daily run. */
+    public function sendTest(string $searchUrl): void
+    {
+        $configuration = $this->settings->missingHostAlertConfiguration();
+        $recipient = (string) ($configuration['recipient'] ?? '');
+        if (strlen($recipient) > 254 || filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
+            throw new \InvalidArgumentException('Salve um e-mail de administrador válido antes de enviar o relatório de teste.');
+        }
+        $pending = $this->pending();
+        $message = (new MissingHostAlertMessage())->render(
+            $pending['date'] ?? 'Nenhuma coleta importada', $pending['rows'], $searchUrl, true,
+        );
+        $this->mailer->send($recipient, '[TESTE] [RVScope] Relatório de VMs sem gerência ou responsável técnico', $message);
+    }
+
     public function run(?DateTimeImmutable $now = null): string
     {
         $now ??= new DateTimeImmutable('now', new DateTimeZone(DailyHostAlertSchedule::TIMEZONE));
@@ -53,10 +68,6 @@ final class DailyMissingHostAlert
         $schedule = new DailyHostAlertSchedule();
         if (! $schedule->due($configuration, null, $now)) {
             return 'skipped';
-        }
-        // Revalidate saved settings if the instance domain changed after registration.
-        if (! InstanceEmailDomain::matches($configuration['recipient'])) {
-            throw new RuntimeException('O destinatário do alerta não pertence ao domínio padrão da instância.');
         }
         // Session-scoped PostgreSQL lock covers delivery across concurrent containers.
         $lock = $this->db->query('SELECT pg_try_advisory_lock(762819403) AS acquired')->getRowArray();

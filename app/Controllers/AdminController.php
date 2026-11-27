@@ -278,6 +278,23 @@ class AdminController extends Controller
         return redirect()->to(site_url('admin/users#missing-host-alert'));
     }
 
+    public function testMissingHostAlert()
+    {
+        if (! $this->isAdminLoggedIn()) {
+            return redirect()->to(site_url('admin/login'));
+        }
+        try {
+            (new \App\Libraries\DailyMissingHostAlert(db_connect(), new AppSettingModel(), new SmtpMailer()))
+                ->sendTest(site_url('reports/buscar'));
+            session()->setFlashdata('missing_host_alert_message', 'Relatório de teste enviado ao e-mail do administrador salvo na configuração. O envio diário permanece agendado.');
+        } catch (\InvalidArgumentException $exception) {
+            session()->setFlashdata('missing_host_alert_error', $exception->getMessage());
+        } catch (\Throwable $exception) {
+            session()->setFlashdata('missing_host_alert_error', 'Não foi possível enviar o relatório de teste. Verifique o SMTP e a disponibilidade do banco.');
+        }
+        return redirect()->to(site_url('admin/users#missing-host-alert'));
+    }
+
     public function updateSmtp()
     {
         if (! $this->isAdminLoggedIn()) {

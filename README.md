@@ -480,11 +480,12 @@ nos relatórios. Desabilitado por padrão. A imagem inclui o worker de agendamen
 a atualização requer rebuild, recriação do container e aplicação das migrations.
 Consulte [configuração, operação e controle de envio](docs/funcionalidades.md#alerta-diário-de-cadastro-incompleto--versão-160).
 
-### Domínio da instância — versão 1.6.1
+### Relatório de teste e destinatário — versão 1.6.2
 
-O e-mail do administrador dos alertas deve pertencer exatamente ao domínio
-configurado em `emailTest.domain`, definido no `.env` ignorado pelo Git ou nas
-variáveis do ambiente da instância. A validação ocorre ao salvar e antes de
-enviar, inclusive para endereços antigos após troca de domínio. Sem domínio
-válido, o envio é bloqueado. Não há domínio organizacional embutido no código;
+Em **Administração → Controle de usuários → Alerta diário de cadastro incompleto**,
+salve o e-mail do administrador e use **Enviar relatório de teste**. O teste usa
+o destinatário salvo e o SMTP do sistema, mesmo com o alerta diário desabilitado,
+e não altera o envio agendado. Aceita qualquer endereço de destinatário válido;
+`emailTest.domain` restringe somente as contas de envio da ferramenta de teste.
+O domínio da organização continua exclusivamente no ambiente da instância;
 o `.env.example` deixa o parâmetro vazio e os exemplos usam domínios fictícios.
