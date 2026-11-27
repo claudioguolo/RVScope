@@ -559,14 +559,31 @@ class ReportController extends Controller
         return $map;
     }
 
-    private function renderVmTodos(array $context)
+    public function vmDay(string $date)
+    {
+        $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+        if ($parsed === false || $parsed->format('Y-m-d') !== $date) {
+            return $this->response->setStatusCode(400)->setJSON(['message' => 'Data inválida.']);
+        }
+
+        return $this->renderVmTodos([], $date);
+    }
+
+    private function renderVmTodos(array $context, ?string $requestedDate = null)
     {
         $model = new RvtoolsOsSummaryModel();
 
-        $rows = $model->orderBy('reference_date', 'DESC')
-            ->orderBy('os_name', 'ASC')
-            ->findAll();
-        $vmChangeCounts = $this->findVmChangeCountsByDateAndOs();
+        $exporting = $requestedDate === null && $this->request->getGet('export') === 'csv';
+        $dates = $model->select('reference_date')->distinct()
+            ->orderBy('reference_date', 'DESC')->findAll();
+        $selectedDate = $requestedDate ?? ($exporting ? $this->selectedExportDate() : ($dates[0]['reference_date'] ?? ''));
+        if ($selectedDate !== '') {
+            $model->where('reference_date', $selectedDate);
+        }
+        $rows = ($selectedDate !== '' || $exporting)
+            ? $model->orderBy('reference_date', 'DESC')->orderBy('os_name', 'ASC')->findAll()
+            : [];
+        $vmChangeCounts = $rows === [] ? ['new' => [], 'removed' => []] : $this->findVmChangeCountsByDateAndOs($selectedDate);
 
         $grouped = [];
         foreach ($rows as $row) {
@@ -625,7 +642,7 @@ class ReportController extends Controller
             );
         }
 
-        if ($this->request->getGet('export') === 'csv') {
+        if ($exporting) {
             $exportDate = $this->selectedExportDate();
             $exportRows = $this->rowFilter()->summariesForDate($rows, $exportDate);
 
@@ -653,12 +670,24 @@ class ReportController extends Controller
             );
         }
 
+        if ($requestedDate !== null) {
+            if (! isset($grouped[$requestedDate])) {
+                return $this->response->setStatusCode(404)->setJSON(['message' => 'Data não encontrada.']);
+            }
+            $day = $grouped[$requestedDate];
+            return $this->response->setJSON([
+                'html' => view('reports/_inventory_day', ['day' => $day]),
+                'newTotal' => $day['new_vm_total'],
+                'removedTotal' => $day['removed_vm_total'],
+            ]);
+        }
+
         return view('reports/index', $context + [
-            'days' => array_values($grouped),
+            'days' => array_map(static fn(array $date): array => $grouped[$date['reference_date']] ?? $date, $dates),
         ]);
     }
 
-    private function findVmChangeCountsByDateAndOs(): array
+    private function findVmChangeCountsByDateAndOs(string $date = ''): array
     {
         $sql = <<<'SQL'
             WITH inventory_dates AS (
@@ -670,11 +699,15 @@ class ReportController extends Controller
                     WHERE included_in_reports = TRUE
                 ) dates
             ),
+            selected_dates AS (
+                SELECT * FROM inventory_dates
+                WHERE (? = '' OR reference_date = CAST(NULLIF(?, '') AS date))
+            ),
             inventory_changes AS (
                 SELECT current_inventory.reference_date,
                        current_inventory.os_name,
                        'new' AS change_type
-                FROM inventory_dates
+                FROM selected_dates inventory_dates
                 INNER JOIN rvtools_vm_inventory current_inventory
                     ON current_inventory.reference_date = inventory_dates.reference_date
                    AND current_inventory.included_in_reports = TRUE
@@ -690,7 +723,7 @@ class ReportController extends Controller
                 SELECT inventory_dates.reference_date,
                        previous_inventory.os_name,
                        'removed' AS change_type
-                FROM inventory_dates
+                FROM selected_dates inventory_dates
                 INNER JOIN rvtools_vm_inventory previous_inventory
                     ON previous_inventory.reference_date = inventory_dates.previous_date
                    AND previous_inventory.included_in_reports = TRUE
@@ -709,7 +742,7 @@ class ReportController extends Controller
             GROUP BY reference_date, os_name, change_type
             SQL;
 
-        $rows = db_connect()->query($sql)->getResultArray();
+        $rows = db_connect()->query($sql, [$date, $date])->getResultArray();
         $counts = [
             'new' => [],
             'removed' => [],

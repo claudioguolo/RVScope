@@ -461,3 +461,9 @@ Duplicidades por hostname ou IP usam somente o registro mais recente de cada dia
 Administradores podem ativar o vínculo com o inventário RVTools da mesma data;
 o modo independente continua sendo o padrão.
 Configuração e job template: [guia de coleta de segurança](docs/coleta-seguranca-hosts.md).
+
+### Carregamento inicial — versão 1.5.6
+
+O inventário inicial calcula somente a data mais recente. As demais datas
+carregam totais e indicadores de VMs novas/removidas ao expandir a respectiva
+aba. Consulte [a documentação funcional](docs/funcionalidades.md#carregamento-do-inventário-inicial--versão-156).

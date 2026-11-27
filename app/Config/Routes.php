@@ -57,6 +57,7 @@ $routes->group('reports', ['filter' => 'authenticatedReports'], static function 
     $routes->get('personalizado', 'CustomReportController::index');
     $routes->get('personalizado/detail', 'CustomReportController::detail');
     $routes->post('host-info', 'ReportController::saveHostInfo', ['filter' => 'csrf']);
+    $routes->get('vm/day/(:segment)', 'ReportController::vmDay/$1');
     $routes->get('vm', 'ReportController::vmTodos');
     $routes->get('vm-migraveis', 'ReportController::vmMigraveis');
     $routes->get('vm-migraveis/detail', 'ReportController::vmMigraveisDetail');

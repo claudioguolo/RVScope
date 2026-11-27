@@ -335,3 +335,19 @@ Duplicidades por hostname ou IP usam somente o registro mais recente de cada dia
 Administradores podem ativar o vínculo com o inventário RVTools da mesma data;
 o modo independente continua sendo o padrão.
 Configuração e job template: [guia de coleta de segurança](coleta-seguranca-hosts.md).
+
+## Carregamento do inventário inicial — versão 1.5.6
+
+A página inicial e **Relatórios → VM → Todos** apresentam todas as datas,
+mas calculam inicialmente os totais e as VMs novas/removidas somente da data
+mais recente, que já aparece expandida. Ao expandir outra data, o sistema
+consulta apenas os dados daquele dia, comparando as alterações com a coleta
+anterior disponível, e apresenta seus indicadores no cabeçalho e por sistema
+operacional. Os dados ficam disponíveis na página até a próxima navegação,
+sem repetir a consulta ao fechar e reabrir a mesma aba.
+
+Durante a consulta aparece uma mensagem de carregamento. Em caso de falha,
+o usuário pode tentar novamente pelo botão na própria aba. A consulta usa a
+mesma regra de acesso dos relatórios. Os critérios de inclusão das VMs e o
+layout permanecem os mesmos. A exportação CSV de uma data consulta somente
+a data solicitada; a exportação sem data continua incluindo todo o histórico.

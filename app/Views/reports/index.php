@@ -65,51 +65,15 @@
                             </button>
                         </h2>
                         <div id="<?= esc($collapseId) ?>" class="accordion-collapse collapse <?= $index === 0 ? 'show' : '' ?>"
-                             aria-labelledby="<?= esc($headingId) ?>" data-bs-parent="#inventoryAccordion">
+                             aria-labelledby="<?= esc($headingId) ?>" data-bs-parent="#inventoryAccordion"
+                             data-day-url="<?= esc(site_url('reports/vm/day/' . $day['reference_date']), 'attr') ?>"
+                             data-loaded="<?= isset($day['items']) ? 'true' : 'false' ?>">
                             <div class="accordion-body">
-                                <div class="d-flex justify-content-end mb-3">
-                                    <a class="btn btn-brand" href="<?= site_url('reports/vm?date=' . urlencode($day['reference_date']) . '&export=csv') ?>">Exportar CSV</a>
-                                </div>
-                                <div class="table-responsive">
-                                    <table class="table table-sm table-striped align-middle">
-                                        <thead>
-                                        <tr>
-                                            <th>Sistema Operacional</th>
-                                            <th class="text-end">Quantidade de VMs</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        <?php foreach ($day['items'] as $row): ?>
-                                            <tr>
-                                                <td>
-                                                    <a href="<?= site_url('reports/detail?date=' . urlencode($day['reference_date']) . '&os=' . urlencode($row['os_name'])) ?>">
-                                                        <?= esc($row['os_name']) ?>
-                                                    </a>
-                                                    <?php $newVmCount = (int) ($row['new_vm_count'] ?? 0); ?>
-                                                    <?php $removedVmCount = (int) ($row['removed_vm_count'] ?? 0); ?>
-                                                    <?php if ($newVmCount > 0): ?>
-                                                        <span class="badge text-bg-danger ms-2" title="<?= esc($newVmCount . ($newVmCount === 1 ? ' VM nova' : ' VMs novas'), 'attr') ?>">
-                                                            <?= esc($newVmCount) ?>
-                                                        </span>
-                                                    <?php endif; ?>
-                                                    <?php if ($removedVmCount > 0): ?>
-                                                        <span class="badge text-bg-secondary ms-2" title="<?= esc($removedVmCount . ($removedVmCount === 1 ? ' VM removida' : ' VMs removidas'), 'attr') ?>">
-                                                            -<?= esc($removedVmCount) ?>
-                                                        </span>
-                                                    <?php endif; ?>
-                                                </td>
-                                                <td class="text-end"><?= esc($row['vm_count']) ?></td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                        </tbody>
-                                        <tfoot>
-                                        <tr class="table-light fw-semibold">
-                                            <td>Total</td>
-                                            <td class="text-end"><?= esc($day['total']) ?></td>
-                                        </tr>
-                                        </tfoot>
-                                    </table>
-                                </div>
+                                <?php if (isset($day['items'])): ?>
+                                    <?= view('reports/_inventory_day', ['day' => $day]) ?>
+                                <?php else: ?>
+                                    <p class="text-muted" role="status">Os dados serão carregados ao expandir esta data.</p>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
@@ -120,5 +84,39 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelectorAll('#inventoryAccordion .accordion-collapse').forEach(panel => {
+    const load = async () => {
+        if (panel.dataset.loaded === 'true' || panel.dataset.loading === 'true') return;
+        panel.dataset.loading = 'true';
+        const body = panel.querySelector('.accordion-body');
+        body.innerHTML = '<p class="text-muted" role="status">Carregando dados...</p>';
+        try {
+            const response = await fetch(panel.dataset.dayUrl, {headers: {'Accept': 'application/json'}});
+            if (!response.ok) throw new Error('Falha no carregamento');
+            const data = await response.json();
+            if (typeof data.html !== 'string') throw new Error('Resposta inválida');
+            body.innerHTML = data.html;
+            const button = document.querySelector('[aria-controls="' + panel.id + '"]');
+            [['newTotal', 'danger', ''], ['removedTotal', 'secondary', '-']].forEach(([key, color, prefix]) => {
+                if (data[key] > 0) {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge text-bg-' + color + ' ms-2';
+                    badge.textContent = prefix + data[key];
+                    badge.title = data[key] + (key === 'newTotal' ? ' VM(s) nova(s)' : ' VM(s) removida(s)');
+                    button.appendChild(badge);
+                }
+            });
+            panel.dataset.loaded = 'true';
+        } catch (error) {
+            body.innerHTML = '<div class="alert alert-warning" role="alert">Não foi possível carregar os dados desta data. <button type="button" class="btn btn-sm btn-outline-secondary">Tentar novamente</button></div>';
+            body.querySelector('button').addEventListener('click', load);
+        } finally {
+            panel.dataset.loading = 'false';
+        }
+    };
+    panel.addEventListener('show.bs.collapse', load);
+});
+</script>
 </body>
 </html>
