@@ -316,6 +316,39 @@
         </form>
     </div>
 
+    <div class="app-card p-4 mb-4" id="missing-host-alert">
+        <h2 class="h5">Alerta diário de cadastro incompleto</h2>
+        <p class="text-secondary">Envia ao e-mail do administrador as VMs da coleta mais recente sem gerência ou responsável técnico. Considera somente VMs ligadas e os sistemas operacionais selecionados nos relatórios. Usa o SMTP configurado acima.</p>
+        <?php if ($missingHostAlertError): ?><div class="alert alert-danger"><?= esc($missingHostAlertError) ?></div><?php endif; ?>
+        <?php if ($missingHostAlertMessage): ?><div class="alert alert-success"><?= esc($missingHostAlertMessage) ?></div><?php endif; ?>
+        <?php if ($missingHostAlert['enabled'] && ! $smtpConfiguration['enabled']): ?>
+            <div class="alert alert-warning">O alerta está habilitado, mas o SMTP está desabilitado. Habilite o envio SMTP para receber os avisos.</div>
+        <?php endif; ?>
+        <?php if ($missingHostAlertLastRun): ?>
+            <?php $alertStatuses = ['sent' => 'E-mail enviado', 'empty' => 'Nenhuma pendência', 'failed' => 'Falha no envio; verifique o SMTP', 'running' => 'Entrega iniciada; se persistir, confira o servidor SMTP']; ?>
+            <p class="small text-secondary">Última verificação: <?= esc($missingHostAlertLastRun['notification_date']) ?> (Cuiabá).
+                <?= esc($alertStatuses[$missingHostAlertLastRun['status']] ?? 'Estado desconhecido') ?>.
+                VMs com pendências: <?= (int) $missingHostAlertLastRun['vm_count'] ?>.</p>
+        <?php endif; ?>
+        <form method="post" action="<?= site_url('admin/settings/missing-host-alert') ?>" class="row g-3">
+            <?= csrf_field() ?>
+            <div class="col-12"><div class="form-check form-switch">
+                <input type="checkbox" class="form-check-input" id="missing_host_alert_enabled" name="missing_host_alert_enabled" value="1" <?= $missingHostAlert['enabled'] ? 'checked' : '' ?>>
+                <label class="form-check-label" for="missing_host_alert_enabled">Habilitar alerta diário</label>
+            </div></div>
+            <div class="col-12 col-lg-7">
+                <label class="form-label" for="administrator_email">E-mail do administrador (domínio padrão da instância)</label>
+                <input type="email" class="form-control" id="administrator_email" name="administrator_email" maxlength="254" value="<?= esc($missingHostAlert['recipient'], 'attr') ?>" placeholder="conta@dominio-da-instancia">
+            </div>
+            <div class="col-12 col-lg-5">
+                <label class="form-label" for="missing_host_alert_time">Horário diário (America/Cuiaba)</label>
+                <input type="time" class="form-control" id="missing_host_alert_time" name="missing_host_alert_time" value="<?= esc($missingHostAlert['time'], 'attr') ?>" required>
+            </div>
+            <div class="col-12 small text-secondary">Sem pendências, nenhum e-mail é enviado. Após um envio, as pendências restantes voltam a ser avisadas no dia seguinte. O serviço verifica o horário a cada minuto; falhas permitem nova tentativa após 15 minutos.</div>
+            <div class="col-12"><button type="submit" class="btn btn-brand">Salvar alerta diário</button></div>
+        </form>
+    </div>
+
     <div class="row g-4">
         <div class="col-12 col-xl-5">
             <div class="app-card p-4 h-100">

@@ -12,7 +12,7 @@ INSERT INTO hosts_info (vm, "desc", owner, conv, leg, mig, app, creation_date, u
   ('SRV-P-WSO2-API2', 'Ninguem sabe como fazer a instalação e configuração dos sistemas nessas maquinas, serviço foi feito por uma consultoria, que ja não presta serviço.', 'Caio - BD', 'Não Informado', 0, 0, 0, '', '2025-11-07 19:27:54'),
   ('SRV-P-WSO2-APIM', 'Ninguem sabe como fazer a instalação e configuração dos sistemas nessas maquinas, serviço foi feito por uma consultoria, que ja não presta serviço.', 'Caio - BD', 'Não Informado', 1, 0, 0, '', '2025-11-07 19:27:54'),
   ('SRV-P-WSO2-WTS', 'Ninguem sabe como fazer a instalação e configuração dos sistemas nessas maquinas, serviço foi feito por uma consultoria, que ja não presta serviço.', 'Caio - BD', 'Não Informado', 0, 0, 0, '', '2025-11-07 19:27:54'),
-  ('vra-dco-0481', 'Desenvolvimento Servidor do Rancher https://rancher-dev.tjmt.jus.br/login', 'Robson Devops', 'Não informado', 1, 1, 0, '', '2025-11-07 19:27:54'),
+  ('vra-dco-0481', 'Desenvolvimento Servidor do Rancher https://rancher-dev.example.org/login', 'Robson Devops', 'Não informado', 1, 1, 0, '', '2025-11-07 19:27:54'),
   ('BIG-RHELL-MASTER-1', 'verificar o email enviado a gerência - 08/10/2024 - torre linux- informando sobre a impossibilidade de atualizar o sistema operacional. José Guimarães - B.D, fez a análise.', 'José Guimarães - BD', 'Não Informado', 1, 0, 0, '', '2025-11-07 19:33:48'),
   ('BIG-RHELL-MASTER-2', 'verificar o email enviado a gerência - 08/10/2024 - torre linux- informando sobre a impossibilidade de atualizar o sistema operacional. José Guimarães - B.D, fez a análise.', 'José Guimarães - BD', 'Não Informado', 1, 0, 0, '', '2025-11-07 19:27:54'),
   ('BIG-RHELL-WORKERNODE-1', 'verificar o email enviado a gerência - 08/10/2024 - torre linux- informando sobre a impossibilidade de atualizar o sistema operacional. José Guimarães - B.D, fez a análise.', 'José Guimarães - BD', 'Não Informado', 1, 0, 0, '', '2025-11-07 19:27:54'),
@@ -41,9 +41,9 @@ INSERT INTO hosts_info (vm, "desc", owner, conv, leg, mig, app, creation_date, u
   ('SRV-SPECTRUM', 'Não tem como atualizar essas maquinas, essas probes não suportam a versão do RHEL 9,Teria que atualizar todo o ambiente da CA.', 'Rafael Lessi - Monitoramento', 'Não Informado', 1, 1, 0, '', '2025-11-07 19:27:54'),
   ('BT-PRA-01', 'Ferramenta Cofre de Senhas', 'Segurança Cofre', 'Não Informado', 0, 0, 0, '', '2025-11-07 19:27:54'),
   ('BT-PRA-02', 'Ferramenta Cofre de Senhas', 'Segurança Cofre', 'Não Informado', 0, 0, 0, '', '2025-11-07 19:27:54'),
-  ('vra-monitor-postgre', 'Ambiente: PROD - Função: Monitoramento do PostgreSQL do PJE 1G e 2G - Gestor: Equipe: DBD  Cliente:PostgreSQL do PJE 1G e 2G  Descrição: Frontend do Zabbix DBD e o Grafana  https://dbd.tjmt.jus.br/zabbix', 'Franklin - BD', 'Não Informado', 1, 1, 0, '', '2025-11-07 19:27:54'),
+  ('vra-monitor-postgre', 'Ambiente: PROD - Função: Monitoramento do PostgreSQL do PJE 1G e 2G - Gestor: Equipe: DBD  Cliente:PostgreSQL do PJE 1G e 2G  Descrição: Frontend do Zabbix DBD e o Grafana  https://dbd.example.org/zabbix', 'Franklin - BD', 'Não Informado', 1, 1, 0, '', '2025-11-07 19:27:54'),
   ('vra-dsa-0180', 'Servidor de Assinador Digital Mobile Para Pje 2.1 Produção', 'Davi - DSA', 'Não Informado', 1, 1, 0, '', '2025-11-07 19:27:54'),
-  ('vra-dsa-0182', 'Servidor E- DPF-API WEB http://e-dpf.tjmt.jus.br/', 'Davi - DSA', 'Não Informado', 1, 1, 0, '', '2025-11-07 19:27:54'),
+  ('vra-dsa-0182', 'Servidor E- DPF-API WEB http://e-dpf.example.org/', 'Davi - DSA', 'Não Informado', 1, 1, 0, '', '2025-11-07 19:27:54'),
   ('CP-LOGBACKUP', 'Maquina criada para atualização RHEL9: sec-fwbackup.pjmt.local, criada a RDM 20490 - 16/10/2024. Aguardando a equipe de VmWare disponibilizar a maquina e assim  iniciar a migração.', 'Doug - SecOps', 'Não Informado', 0, 0, 0, '', '2025-11-07 19:27:54'),
   ('PG-Diversos-Novo', '', 'Franklin - BD', 'Não Informado', 0, 0, 0, '', '2025-11-07 19:27:54'),
   ('SRV-BD-PROJUDI-REPLICACAO', '', 'Franklin - BD', 'Não Informado', 0, 0, 0, '', '2025-11-07 19:27:54'),
@@ -106,7 +106,7 @@ IP 10.0.10.162', 'Network', 'Não tem como migrar/deletar/tem que ser mantida - 
   ('Micollab', 'Sistema de gerenciamento de VOIP - Central telefônica. Responsável Stelmat.
 IP 10.0.10.161', 'Network', 'Não tem como migrar/deletar/tem que ser mantida - OVA - Uildes', 0, 0, 1, '14/11/2019', '2026-01-09 16:48:07'),
   ('MongoDB', 'MogoDB a ser migrado, aguardando Franklin', 'Banco de Dados', 'Migrando para rhel 9 - Equipe do BD - Franklin', 0, 0, 0, '', '2025-11-07 19:27:54'),
-  ('PORTALDCON', 'Portal DCON Produção https://portaldcon.tjmt.jus.br/', 'Linux', 'Legado - Não tem como migrar/deletar/tem que ser mantida - Claudio - Desligado', 0, 0, 0, '', '2025-11-07 19:27:54'),
+  ('PORTALDCON', 'Portal DCON Produção https://portaldcon.example.org/', 'Linux', 'Legado - Não tem como migrar/deletar/tem que ser mantida - Claudio - Desligado', 0, 0, 0, '', '2025-11-07 19:27:54'),
   ('Skyline', 'Skyline VA Appliance de suporte proativo da VMware', 'VMWare', 'Não tem como migrar/deletar/tem que ser mantida - Priscila', 0, 0, 1, '', '2025-11-07 19:27:54'),
   ('SRV-CISCO-HyperFlex-Witness', 'Appliance CISCO. OVF DP QUORUM DO HX.
 IP 10.0.11.244', 'Datacenter', 'Não tem como migrar/deletar/tem que ser mantida - Paulo', 0, 0, 1, '17/08/2022', '2026-01-08 20:37:29'),
@@ -125,7 +125,7 @@ IP 10.0.17.57', 'Segurança', 'Não tem como migrar/deletar/tem que ser mantida 
 IP 172.16.1.141', 'Linux', 'Não tem como migrar/deletar/tem que ser mantida - Claudio', 0, 0, 1, '03/10/2023', '2026-01-08 19:50:27'),
   ('srv-sandbox-01', 'Appliance KATA - Kaspersky', 'Segurança', 'Não tem como migrar/deletar/tem que ser mantida - Doug', 0, 0, 1, '23/12/2022', '2026-01-09 16:56:28'),
   ('SRV-VCSA-CSC', 'VMware vCenter Server Appliance', 'VMWare', 'Não tem como migrar/deletar/tem que ser mantida - Priscila', 0, 0, 0, '', '2025-11-07 19:27:54'),
-  ('SRV-VOIP2-STELMAT', 'RDM 14160 - Central VOIP - Balanceamento de carga. Solicitação: Fábio Silvestre da Silva. Responsável Stelmat. 
+  ('SRV-VOIP2-STELMAT', 'RDM 14160 - Central VOIP - Balanceamento de carga. Solicitação: Fábio Silvestre da Silva. Responsável Stelmat.
 IP 10.0.12.61', 'Network', 'Não tem como migrar/deletar/tem que ser mantida - Fabio', 0, 0, 1, '26/05/2023', '2026-01-09 16:45:51'),
   ('SRV-VOIP3-STELMAT', 'RDM 17015 - Clonar VM SRV-VOIP-STELMAT Central VOIP para atendimento à: Ouvidoria, Suporte, DCON, Assessoria DCON e RH. CentOS 7. Responsável Stelmat.
 IP 10.0.12.63', 'Network', 'Não tem como migrar/deletar/tem que ser mantida - Fabio', 0, 0, 1, '30/01/2024', '2026-01-09 16:46:15'),
@@ -144,7 +144,7 @@ IP 10.0.17.86', 'DSA - José Davi', 'Não tem como migrar/deletar/tem que ser ma
   ('COFRE-REMOTE-SUPPORT-01', 'Ferramenta Cofre de Senhas', 'Segurança', 'Não informado', 0, 0, 0, '', '2025-11-07 19:27:54'),
   ('COFRE-REMOTE-SUPPORT-02', 'Ferramenta Cofre de Senhas', 'Segurança', 'Não informado', 0, 0, 1, '', '2025-11-07 19:33:58'),
   ('vra-dsa-0177', 'Jenkins Produção Publicações PJe e Produtos Acessórios', 'Joca', 'Não informado', 1, 1, 0, '', '2025-11-07 19:27:54'),
-  ('vra-dsa-0173', 'Data: 02/01/2025 - O Sr. Joaquim (joca) solicitou o desligamento desta VM, atraves do Sr. Robson (X). NÃO DELETAR ESTA VM SEM AUTORIZAÇÃO.Produção Nuget - Nexus http://nuget.tjmt.jus.br/repository/nuget/', 'Joca', 'Não informado', 1, 1, 0, '', '2025-11-07 19:27:54'),
+  ('vra-dsa-0173', 'Data: 02/01/2025 - O Sr. Joaquim (joca) solicitou o desligamento desta VM, atraves do Sr. Robson (X). NÃO DELETAR ESTA VM SEM AUTORIZAÇÃO.Produção Nuget - Nexus http://nuget.example.org/repository/nuget/', 'Joca', 'Não informado', 1, 1, 0, '', '2025-11-07 19:27:54'),
   ('SEC-F5XC-POC-03', 'Sem registro', 'Segurança/Doug', 'Não informado', 1, 0, 0, '', '2025-11-07 19:27:54'),
   ('DCON-VOIPTJ-P-02', 'Servidor VOIP. Responsável Stelmat
 IP 10.0.12.20', 'Network', 'Não tem como migrar/deletar/tem que ser mantida - Dep. Infrastrutura', 0, 0, 1, '30/04/2024', '2026-01-08 19:38:05'),

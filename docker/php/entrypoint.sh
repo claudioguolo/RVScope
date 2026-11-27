@@ -135,5 +135,12 @@ if [ -d "$APP_ROOT/writable" ]; then
     chmod -R 775 "$APP_ROOT/writable" || true
 fi
 
+# O alerta usa execuções curtas e independentes; falhas nunca impedem o Apache.
+if [ "$(id -u)" = "0" ]; then
+    su -s /bin/sh www-data -c /usr/local/bin/daily-alert-worker.sh &
+else
+    /usr/local/bin/daily-alert-worker.sh &
+fi
+
 echo "Setup concluído com sucesso. Iniciando Apache..."
 exec apache2-foreground

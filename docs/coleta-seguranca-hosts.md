@@ -47,7 +47,7 @@ curl --fail-with-body --silent --show-error \
   --data-urlencode "ip=${host_ip}" \
   --data-urlencode "sestatus=${selinux}" \
   --data-urlencode "firewall=${firewall}" \
-  'https://rvscope.tjmt.jus.br/api/coletas/seguranca'
+  'https://rvscope.example.org/api/coletas/seguranca'
 ```
 
 O POST substitui o antigo GET para `coletor.php`. Não é necessário login interativo

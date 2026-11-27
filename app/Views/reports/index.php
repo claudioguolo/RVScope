@@ -66,6 +66,7 @@
                         </h2>
                         <div id="<?= esc($collapseId) ?>" class="accordion-collapse collapse <?= $index === 0 ? 'show' : '' ?>"
                              aria-labelledby="<?= esc($headingId) ?>" data-bs-parent="#inventoryAccordion"
+                             data-reference-date="<?= esc($day['reference_date'], 'attr') ?>"
                              data-day-url="<?= esc(site_url('reports/vm/day/' . $day['reference_date']), 'attr') ?>"
                              data-loaded="<?= isset($day['items']) ? 'true' : 'false' ?>">
                             <div class="accordion-body">
@@ -85,6 +86,23 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+function updateChangeBadges(panel, data) {
+    const button = document.querySelector('[aria-controls="' + panel.id + '"]');
+    button.querySelectorAll('.badge').forEach(badge => badge.remove());
+    [['newTotal', 'danger', ''], ['removedTotal', 'secondary', '-']].forEach(([key, color, prefix]) => {
+        const count = Number(data[key]);
+        if (Number.isInteger(count) && count > 0) {
+            const badge = document.createElement('span');
+            badge.className = 'badge text-bg-' + color + ' ms-2';
+            badge.textContent = prefix + count;
+            badge.title = count + (key === 'newTotal'
+                ? (count === 1 ? ' VM nova' : ' VMs novas')
+                : (count === 1 ? ' VM removida' : ' VMs removidas'));
+            button.appendChild(badge);
+        }
+    });
+}
+
 document.querySelectorAll('#inventoryAccordion .accordion-collapse').forEach(panel => {
     const load = async () => {
         if (panel.dataset.loaded === 'true' || panel.dataset.loading === 'true') return;
@@ -97,16 +115,7 @@ document.querySelectorAll('#inventoryAccordion .accordion-collapse').forEach(pan
             const data = await response.json();
             if (typeof data.html !== 'string') throw new Error('Resposta inválida');
             body.innerHTML = data.html;
-            const button = document.querySelector('[aria-controls="' + panel.id + '"]');
-            [['newTotal', 'danger', ''], ['removedTotal', 'secondary', '-']].forEach(([key, color, prefix]) => {
-                if (data[key] > 0) {
-                    const badge = document.createElement('span');
-                    badge.className = 'badge text-bg-' + color + ' ms-2';
-                    badge.textContent = prefix + data[key];
-                    badge.title = data[key] + (key === 'newTotal' ? ' VM(s) nova(s)' : ' VM(s) removida(s)');
-                    button.appendChild(badge);
-                }
-            });
+            updateChangeBadges(panel, data);
             panel.dataset.loaded = 'true';
         } catch (error) {
             body.innerHTML = '<div class="alert alert-warning" role="alert">Não foi possível carregar os dados desta data. <button type="button" class="btn btn-sm btn-outline-secondary">Tentar novamente</button></div>';

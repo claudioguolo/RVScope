@@ -120,6 +120,44 @@ class AppSettingModel extends Model
         }
     }
 
+    public function missingHostAlertConfiguration(): array
+    {
+        return [
+            'enabled' => $this->boolValue('missing_host_alert_enabled'),
+            'recipient' => $this->value('administrator_email'),
+            'time' => $this->value('missing_host_alert_time', '08:00'),
+        ];
+    }
+
+    public function lastMissingHostAlertRun(): ?array
+    {
+        try {
+            return $this->db->table('daily_host_alert_runs')->orderBy('notification_date', 'DESC')->limit(1)->get()->getRowArray();
+        } catch (Throwable $exception) {
+            return null;
+        }
+    }
+
+    public function setMissingHostAlertConfiguration(bool $enabled, string $recipient, string $time): void
+    {
+        if (($recipient !== '' && filter_var($recipient, FILTER_VALIDATE_EMAIL) === false)
+            || ($enabled && $recipient === '')
+            || ! preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $time)) {
+            throw new \InvalidArgumentException('Informe um e-mail de administrador válido e um horário entre 00:00 e 23:59.');
+        }
+        if ($recipient !== '' && ! \App\Libraries\InstanceEmailDomain::matches($recipient)) {
+            throw new \InvalidArgumentException('O e-mail do administrador deve pertencer ao domínio padrão configurado para esta instância.');
+        }
+        $this->db->transStart();
+        $this->setValue('missing_host_alert_enabled', $enabled ? '1' : '0');
+        $this->setValue('administrator_email', $recipient);
+        $this->setValue('missing_host_alert_time', $time);
+        $this->db->transComplete();
+        if (! $this->db->transStatus()) {
+            throw new \RuntimeException('Não foi possível salvar o alerta diário.');
+        }
+    }
+
     public function emailTestConfiguration(): array
     {
         return [

@@ -222,5 +222,6 @@ final class OperatingSystemPolicyManager
              FROM summaries
              ORDER BY reference_date, os_name"
         );
+        (new VmChangeIndex($this->db))->rebuild();
     }
 }

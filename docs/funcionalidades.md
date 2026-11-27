@@ -239,8 +239,8 @@ mesmo em desenvolvimento, para não persistir os campos do formulário.
 Na versão 1.3.4, configure `emailTest.domain=mail.exemplo.org` no `.env` para
 usar outro domínio de origem. O valor deve ser um domínio válido, sem protocolo,
 porta ou caminho; um `@` inicial opcional é normalizado. Se a chave estiver
-ausente, usa `envio.tjmt.jus.br` para compatibilidade. Um valor vazio ou inválido
-exibe erro na ferramenta e impede o envio, sem afetar as demais páginas.
+ausente, vazio ou inválido, desde a versão 1.6.1 a ferramenta exibe erro e
+impede o envio, sem afetar as demais páginas. Não existe domínio de fallback.
 O domínio não pode ser substituído pelo formulário e não restringe os
 destinatários. Depois de mudar o domínio, recadastre a conta exclusiva e informe
 a senha na administração; não há alteração automática das credenciais salvas.
@@ -336,14 +336,17 @@ Administradores podem ativar o vínculo com o inventário RVTools da mesma data;
 o modo independente continua sendo o padrão.
 Configuração e job template: [guia de coleta de segurança](coleta-seguranca-hosts.md).
 
-## Carregamento do inventário inicial — versão 1.5.6
+## Carregamento do inventário inicial — versão 1.5.8
 
 A página inicial e **Relatórios → VM → Todos** apresentam todas as datas,
-mas calculam inicialmente os totais e as VMs novas/removidas somente da data
-mais recente, que já aparece expandida. Ao expandir outra data, o sistema
-consulta apenas os dados daquele dia, comparando as alterações com a coleta
-anterior disponível, e apresenta seus indicadores no cabeçalho e por sistema
-operacional. Os dados ficam disponíveis na página até a próxima navegação,
+mas carregam inicialmente os detalhes somente da data mais recente, que já
+aparece expandida. Ao expandir outra data, o sistema
+consulta os dados daquele dia e os indicadores persistidos por sistema
+operacional. Desde a versão 1.5.8,
+os alertas de VMs novas e removidas de todas as datas aparecem já na abertura,
+inclusive nas abas fechadas, por leitura de um resumo persistido no banco.
+Não há comparação do inventário durante a leitura da página ou a exportação.
+Os dados ficam disponíveis na página até a próxima navegação,
 sem repetir a consulta ao fechar e reabrir a mesma aba.
 
 Durante a consulta aparece uma mensagem de carregamento. Em caso de falha,
@@ -351,3 +354,105 @@ o usuário pode tentar novamente pelo botão na própria aba. A consulta usa a
 mesma regra de acesso dos relatórios. Os critérios de inclusão das VMs e o
 layout permanecem os mesmos. A exportação CSV de uma data consulta somente
 a data solicitada; a exportação sem data continua incluindo todo o histórico.
+
+### Índice persistido de alterações
+
+A migration `2026-11-27-000001_CreateVmChangeSummary` cria a tabela
+`rvtools_vm_change_summary`, com chave composta por data, sistema operacional
+e tipo de alteração (`new`/`removed`), e preenche o histórico existente uma vez.
+Datas sem alterações não precisam de registros nessa tabela. A primeira coleta
+não é considerada uma inclusão em massa; a comparação usa a coleta anterior
+com VMs incluídas nos relatórios, mantendo o comportamento anterior.
+
+Cada importação atualiza o resumo dentro da transação do inventário, a partir
+da data importada. Isso também corrige as comparações posteriores quando uma
+coleta antiga é inserida ou substituída. Arquivos ignorados por já estarem
+importados não provocam recálculo. Alterações na seleção de sistemas
+operacionais e correções manuais do SO de um host reconstruem o índice junto
+com os demais resumos, respeitando os critérios de inclusão das VMs.
+
+A atualização requer executar a migration antes de utilizar esta versão.
+O preenchimento inicial pode demorar conforme o histórico; não é executado
+pelas requisições de relatórios. Nenhum inventário existente é removido pela
+migration. O rollback remove apenas a tabela derivada.
+
+## Alerta diário de cadastro incompleto — versão 1.6.0
+
+Em **Administração → Controle de usuários**, na seção **Alerta diário de cadastro
+incompleto**, o administrador pode cadastrar o **E-mail do administrador**, habilitar
+o envio e escolher o horário diário. O padrão é desabilitado, sem destinatário,
+com horário de 08:00 no fuso **America/Cuiaba**. Essa configuração é independente
+dos destinatários do teste de e-mail. Somente Administradores podem alterá-la,
+e o formulário é protegido por CSRF. A mesma seção exibe o resultado e a
+quantidade de pendências da última verificação.
+
+O alerta reutiliza o servidor, remetente e credenciais SMTP do sistema. O SMTP
+precisa estar habilitado e configurado; não são criadas credenciais adicionais.
+A senha continua criptografada com a chave externa ao Git. Configure a URL pública
+correta em `app.baseURL` para que os links enviados apontem para o RVScope.
+
+A consulta usa a **coleta mais recente do inventário**, somente VMs `poweredOn`
+e incluídas nos relatórios conforme a seleção de sistemas operacionais. Entra
+no alerta qualquer VM sem gerência **ou** sem responsável técnico, inclusive
+hosts sem cadastro complementar. Gerências excluídas e nomes vazios ou
+`Sem registro` também representam pendência. São exibidos data da coleta,
+quantidade de VMs com pendências, nome, SO, gerência e responsável técnico,
+além do botão **Detalhes do host**, que abre a busca daquela VM e data e permite
+acessar o cadastro. As permissões habituais do usuário continuam sendo exigidas.
+O aviso usa a coleta mais recente mesmo que seja antiga, deixando sua data explícita.
+
+### Agendamento e controle de envio
+
+A imagem inicia um worker com o usuário da aplicação junto ao Apache. A cada
+minuto ele executa `php spark rvscope:alert-missing-host-data`, em processo separado,
+com limite de cinco minutos por execução. Não depende de acesso à página inicial
+nem de cron externo. Falhas do worker ou indisponibilidade do banco não impedem
+a inicialização do Apache. Uma execução é elegível a partir do horário escolhido;
+se o container estava desligado, a verificação é retomada ao iniciar, para o dia
+atual. Não envia retroativamente os dias em que a aplicação esteve desligada.
+
+A migration `2026-11-27-000002_CreateDailyHostAlertRuns` cria o controle persistido
+`daily_host_alert_runs`. Um lock consultivo PostgreSQL impede que dois containers
+enviem simultaneamente. Após envio confirmado (`sent`) ou verificação sem
+pendências (`empty`), não há nova execução naquele dia, mesmo que o destinatário,
+a configuração ou o inventário mudem; pendências persistentes voltam no próximo
+dia. Sem inventário, aguarda a primeira importação. Falhas de envio (`failed`)
+permitem nova tentativa após 15 minutos. Horários de tentativas e envios são
+armazenados em UTC; a data do alerta é calculada em Cuiabá.
+
+Uma execução interrompida durante a entrega permanece `running` e não é reenviada
+automaticamente no mesmo dia, pois o SMTP pode já ter aceitado a mensagem. Nesse
+caso, confira o servidor SMTP antes de qualquer intervenção. Como em qualquer
+entrega SMTP, uma perda de conexão depois da aceitação pode deixar o resultado
+incerto. O controle reduz duplicidades, mas não garante entrega exatamente uma vez.
+Logs não registram o corpo, credenciais ou lista de VMs do e-mail.
+
+Para inspeção **somente leitura**, sem envio nem gravação:
+
+```sh
+php spark rvscope:alert-missing-host-data --preview
+```
+
+É necessário reconstruir e recriar a imagem para incluir o worker e aplicar as
+migrations antes do uso. Instalações fora dessa imagem podem agendar o comando
+sem `--preview` a cada minuto em seu próprio agendador, usando o usuário da aplicação.
+
+### Domínio obrigatório do e-mail administrativo — versão 1.6.1
+
+O **E-mail do administrador** deve pertencer exatamente ao domínio padrão da
+instância, definido por `emailTest.domain` no `.env` local ignorado pelo Git ou
+por variável de ambiente. O mesmo parâmetro é compartilhado com as contas do
+teste de e-mail; ele não depende do domínio do servidor SMTP, do remetente
+configurado ou do Active Directory. A administração não pode escolher outro
+domínio por meio do formulário. Subdomínios, domínios semelhantes e múltiplos
+endereços não são aceitos. A comparação de domínio ignora maiúsculas/minúsculas.
+
+Essa validação ocorre antes de gravar a configuração e novamente antes de
+consultar/gravar a execução do alerta ou enviar o e-mail. Se o domínio do
+ambiente mudar, um destinatário salvo no domínio anterior fica bloqueado até
+ser corrigido. Sem domínio válido, nenhum envio ocorre. É possível desabilitar
+o alerta e limpar o destinatário mesmo sem domínio configurado.
+
+Não existe domínio padrão embutido no código. O `.env.example` mantém a chave
+vazia; valores reais devem permanecer exclusivamente no ambiente da instância.
+Exemplos e testes versionados usam domínios fictícios.

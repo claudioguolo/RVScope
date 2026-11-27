@@ -83,10 +83,10 @@ docker exec --user www-data rvscope_app \
   test -r /etc/ssl/private/smtp-ca.crt
 
 docker exec --user www-data -i rvscope_app timeout 20 openssl s_client \
-  -connect envio.tjmt.jus.br:587 \
+  -connect envio.example.org:587 \
   -starttls smtp \
-  -servername envio.tjmt.jus.br \
-  -verify_hostname envio.tjmt.jus.br \
+  -servername envio.example.org \
+  -verify_hostname envio.example.org \
   -CAfile /etc/ssl/private/smtp-ca.crt \
   -verify_return_error \
   -brief </dev/null

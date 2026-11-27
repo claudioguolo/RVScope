@@ -165,6 +165,10 @@ class AdminController extends Controller
             'adConfiguration' => $adConfiguration,
             'adMessage' => session()->getFlashdata('admin_ad_message'),
             'adError' => session()->getFlashdata('admin_ad_error'),
+            'missingHostAlert' => $settings->missingHostAlertConfiguration(),
+            'missingHostAlertLastRun' => $settings->lastMissingHostAlertRun(),
+            'missingHostAlertMessage' => session()->getFlashdata('missing_host_alert_message'),
+            'missingHostAlertError' => session()->getFlashdata('missing_host_alert_error'),
             'smtpConfiguration' => $smtpConfiguration,
             'smtpPasswordConfigured' => (string) $smtpConfiguration['password_encrypted'] !== '',
             'smtpEncryptionKeyConfigured' => (new SettingsSecretProtector())->configured(),
@@ -252,6 +256,26 @@ class AdminController extends Controller
         }
 
         return redirect()->to(site_url('admin/users'));
+    }
+
+    public function updateMissingHostAlert()
+    {
+        if (! $this->isAdminLoggedIn()) {
+            return redirect()->to(site_url('admin/login'));
+        }
+        try {
+            (new AppSettingModel())->setMissingHostAlertConfiguration(
+                $this->request->getPost('missing_host_alert_enabled') === '1',
+                trim((string) $this->request->getPost('administrator_email')),
+                trim((string) $this->request->getPost('missing_host_alert_time')),
+            );
+            session()->setFlashdata('missing_host_alert_message', 'Configuração do alerta diário salva com sucesso.');
+        } catch (\InvalidArgumentException $exception) {
+            session()->setFlashdata('missing_host_alert_error', $exception->getMessage());
+        } catch (\Throwable $exception) {
+            session()->setFlashdata('missing_host_alert_error', 'Não foi possível salvar o alerta diário. Tente novamente.');
+        }
+        return redirect()->to(site_url('admin/users#missing-host-alert'));
     }
 
     public function updateSmtp()

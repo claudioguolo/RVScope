@@ -14,7 +14,7 @@ final class EmailTestRequestTest extends TestCase
     protected function setUp(): void
     {
         $this->previousDomain = getenv('emailTest.domain');
-        putenv('emailTest.domain');
+        putenv('emailTest.domain=mail.example.org');
     }
 
     protected function tearDown(): void
@@ -30,10 +30,10 @@ final class EmailTestRequestTest extends TestCase
         ], 'default@example.org'));
     }
 
-    public function testCustomUsesDefaultDomainAndDefaultRecipientsWhenEmpty(): void
+    public function testCustomUsesConfiguredDomainAndDefaultRecipientsWhenEmpty(): void
     {
         $resolved = EmailTestRequest::resolve(['mode' => 'custom', 'use_custom_account' => '1', 'username' => 'conta', 'password' => 'temporary'], 'default@example.org');
-        self::assertSame('conta@envio.tjmt.jus.br', $resolved['account']['username']);
+        self::assertSame('conta@mail.example.org', $resolved['account']['username']);
         self::assertSame(['default@example.org'], $resolved['recipients']);
     }
 
@@ -59,7 +59,7 @@ final class EmailTestRequestTest extends TestCase
             'custom_recipients' => ['ignored'],
         ], 'default@example.org');
         self::assertSame(['default@example.org'], $resolved['recipients']);
-        self::assertSame('conta@envio.tjmt.jus.br', $resolved['account']['username']);
+        self::assertSame('conta@mail.example.org', $resolved['account']['username']);
     }
 
     public function testCustomWithNoChecksKeepsBothDefaults(): void
@@ -114,7 +114,7 @@ final class EmailTestRequestTest extends TestCase
         ], 'default@example.org');
         self::assertSame('conta@mail.example.org', $resolved['account']['username']);
         self::assertTrue(EmailTestRequest::matchesDomain('conta@mail.example.org'));
-        self::assertFalse(EmailTestRequest::matchesDomain('conta@envio.tjmt.jus.br'));
+        self::assertFalse(EmailTestRequest::matchesDomain('conta@other.example.org'));
         self::assertFalse(EmailTestRequest::matchesDomain('conta@sub.mail.example.org'));
     }
 

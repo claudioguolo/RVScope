@@ -30,6 +30,7 @@ RUN composer create-project "codeigniter4/appstarter:${CODEIGNITER_VERSION}" /op
 
 COPY docker/php/apache.conf /etc/apache2/conf-available/ci4.conf
 COPY docker/php/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY docker/php/daily-alert-worker.sh /usr/local/bin/daily-alert-worker.sh
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-custom.ini
 RUN chmod 644 /usr/local/etc/php/conf.d/zz-custom.ini
 RUN a2enconf ci4
@@ -53,6 +54,6 @@ RUN find /srv/app -type f -name '*.php' -print0 \
 
 WORKDIR /var/www/html
 
-RUN chmod +x /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/daily-alert-worker.sh
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

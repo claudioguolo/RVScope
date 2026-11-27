@@ -63,7 +63,7 @@ security.bootstrapAdminName=Administrador inicial
 security.settingsEncryptionKey="SUBSTITUA_POR_UMA_CHAVE_ALEATORIA_COM_PELO_MENOS_32_CARACTERES"
 
 # Dominio permitido para as contas de origem dos testes de e-mail (sem @)
-emailTest.domain=envio.tjmt.jus.br
+emailTest.domain=mail.example.org
 ```
 
 Em homologação, use `CI_ENVIRONMENT=production` e `APP_STAGE=homologation`.
@@ -420,7 +420,8 @@ do certificado TLS, sem fallback para envio sem criptografia.
 Na versão **1.3.4**, o domínio das contas de teste é configurável por ambiente:
 por exemplo, `emailTest.domain=mail.exemplo.org`. Informe somente o domínio,
 sem protocolo ou porta; o `@` é exibido automaticamente nos formulários.
-Se omitido, mantém `envio.tjmt.jus.br`. A configuração vale para o cadastro da
+Desde a versão 1.6.1, o parâmetro é obrigatório, sem domínio fixo de fallback.
+A configuração vale para o cadastro da
 conta exclusiva e para contas alternativas; destinatários podem usar outros
 domínios. Ao trocar o domínio, atualize a conta exclusiva na administração e
 informe sua senha. Credenciais antigas não são alteradas automaticamente, e o
@@ -462,8 +463,28 @@ Administradores podem ativar o vínculo com o inventário RVTools da mesma data;
 o modo independente continua sendo o padrão.
 Configuração e job template: [guia de coleta de segurança](docs/coleta-seguranca-hosts.md).
 
-### Carregamento inicial — versão 1.5.6
+### Carregamento inicial — versão 1.5.8
 
 O inventário inicial calcula somente a data mais recente. As demais datas
-carregam totais e indicadores de VMs novas/removidas ao expandir a respectiva
-aba. Consulte [a documentação funcional](docs/funcionalidades.md#carregamento-do-inventário-inicial--versão-156).
+carregam os detalhes ao expandir a respectiva aba. Os alertas de VMs novas
+e removidas aparecem já na abertura em todas as datas, consultando um resumo
+persistido e atualizado nas importações e mudanças de critérios de SO.
+A migration desta versão preenche o índice para o histórico existente. Consulte [a documentação funcional](docs/funcionalidades.md#carregamento-do-inventário-inicial--versão-158).
+
+### Alerta diário de cadastro incompleto — versão 1.6.0
+
+A administração permite configurar o e-mail do administrador e um horário para
+receber diariamente as VMs sem gerência ou responsável técnico, usando o SMTP
+do sistema. Considera a coleta mais recente, somente VMs ligadas e SOs incluídos
+nos relatórios. Desabilitado por padrão. A imagem inclui o worker de agendamento;
+a atualização requer rebuild, recriação do container e aplicação das migrations.
+Consulte [configuração, operação e controle de envio](docs/funcionalidades.md#alerta-diário-de-cadastro-incompleto--versão-160).
+
+### Domínio da instância — versão 1.6.1
+
+O e-mail do administrador dos alertas deve pertencer exatamente ao domínio
+configurado em `emailTest.domain`, definido no `.env` ignorado pelo Git ou nas
+variáveis do ambiente da instância. A validação ocorre ao salvar e antes de
+enviar, inclusive para endereços antigos após troca de domínio. Sem domínio
+válido, o envio é bloqueado. Não há domínio organizacional embutido no código;
+o `.env.example` deixa o parâmetro vazio e os exemplos usam domínios fictícios.

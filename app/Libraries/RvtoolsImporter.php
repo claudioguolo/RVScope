@@ -280,6 +280,8 @@ class RvtoolsImporter
                     }
                 }
 
+                (new VmChangeIndex($this->db))->rebuild($referenceDate);
+
                 if (!$alreadyImported) {
                     $this->importLogModel->insert([
                         'filename' => $filename,
